@@ -63,6 +63,8 @@ typedef bool spinlock_t;
 #define read_unlock(l) (*(l) = false)
 #define write_lock(l) (*(l) = true)
 #define write_unlock(l) (*(l) = false)
+#define pcidevs_lock()
+#define pcidevs_unlock()
 
 typedef union {
     uint32_t sbdf;
@@ -100,6 +102,10 @@ typedef union {
 
 #define pci_get_pdev(...) (&test_pdev)
 #define pci_get_ro_map(...) NULL
+
+#define pci_vf_setup_pending(...) false
+#define vpci_sriov_add_vf(...) false
+#define vpci_sriov_drop_vfs(...)
 
 #define test_bit(...) false
 

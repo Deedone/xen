@@ -26,6 +26,9 @@ ret_t pci_physdev_op(int cmd, XEN_GUEST_HANDLE_PARAM(void) arg)
         if ( copy_from_guest(&add, arg, 1) != 0 )
             break;
 
+        if ( add.flags & XEN_PCI_DEV_VIRTFN && has_vpci(current->domain) )
+            return 0;
+
         pdev_info.is_extfn = (add.flags & XEN_PCI_DEV_EXTFN);
         if ( add.flags & XEN_PCI_DEV_VIRTFN )
         {

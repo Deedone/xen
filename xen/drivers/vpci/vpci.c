@@ -482,6 +482,24 @@ uint32_t vpci_read(pci_sbdf_t sbdf, unsigned int reg, unsigned int size)
     }
 
     /*
+     * Check whether a VF is still to be added before the guest accesses it.
+     * pcidevs_lock() protects against parallel additions of the same VF; the
+     * outer test avoids taking it on every vPCI access.  The lock is
+     * recursive, so pci_add_device() acquiring it again is fine.
+     */
+    if ( is_hardware_domain(d) && pci_vf_setup_pending(sbdf) )
+    {
+        bool done;
+
+        pcidevs_lock();
+        done = pci_vf_setup_pending(sbdf) && !vpci_sriov_add_vf(sbdf);
+        pcidevs_unlock();
+
+        if ( done )
+            return data;
+    }
+
+    /*
      * Find the PCI dev matching the address, which for hwdom also requires
      * consulting DomXEN.  Passthrough everything that's not trapped.
      * If this is hwdom and the device is assigned to DomXEN, acquiring hwdom's
@@ -603,6 +621,24 @@ void vpci_write(pci_sbdf_t sbdf, unsigned int reg, unsigned int size,
     }
 
     /*
+     * Check whether a VF is still to be added before the guest accesses it.
+     * pcidevs_lock() protects against parallel additions of the same VF; the
+     * outer test avoids taking it on every vPCI access.  The lock is
+     * recursive, so pci_add_device() acquiring it again is fine.
+     */
+    if ( is_hardware_domain(d) && pci_vf_setup_pending(sbdf) )
+    {
+        bool done;
+
+        pcidevs_lock();
+        done = pci_vf_setup_pending(sbdf) && !vpci_sriov_add_vf(sbdf);
+        pcidevs_unlock();
+
+        if ( done )
+            return;
+    }
+
+    /*
      * Find the PCI dev matching the address, which for hwdom also requires
      * consulting DomXEN.  Passthrough everything that's not trapped.
      * If this is hwdom and the device is assigned to DomXEN, acquiring hwdom's
@@ -675,6 +711,9 @@ void vpci_write(pci_sbdf_t sbdf, unsigned int reg, unsigned int size,
         /* Tailing gap, write the remaining. */
         vpci_write_hw(sbdf, reg + data_offset, size - data_offset,
                       data >> (data_offset * 8));
+
+    /* Only once every lock has been released, as removal acquires them. */
+    vpci_sriov_drop_vfs();
 }
 
 /* Helper function to check an access size and alignment on vpci space. */

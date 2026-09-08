@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
      afterwards.
 
 ### Added
+ - On x86:
+   - PCI SR-IOV is supported for PVH dom0.
 
 ### Removed
  - On Arm:
