@@ -159,10 +159,10 @@ static int init_local_irq_data(unsigned int cpu)
 }
 
 #ifdef CONFIG_CPU_ONLINE_OFFLINE
-static int cpu_next;
 
 static void balance_irq(int irq, unsigned int from, bool up)
 {
+    static int cpu_next;
     struct irq_desc *desc = irq_to_desc(irq);
     unsigned long flags;
 
@@ -231,6 +231,10 @@ static int cpu_callback(struct notifier_block *nfb, unsigned long action,
         if ( IS_ENABLED(CONFIG_CPU_ONLINE_OFFLINE) &&
              system_state >= SYS_STATE_active )
             rebalance_irqs(cpu, true);
+        break;
+    case CPU_DEAD:
+        if ( IS_ENABLED(CONFIG_CPU_ONLINE_OFFLINE) )
+            rebalance_irqs(cpu, false);
         break;
     }
 
