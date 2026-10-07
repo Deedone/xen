@@ -477,15 +477,13 @@ long do_sysctl(XEN_GUEST_HANDLE_PARAM(xen_sysctl_t) u_sysctl)
 
     case XEN_SYSCTL_cpu_hotplug:
     {
-        unsigned int hp_op = op->u.cpu_hotplug.op;
         long (*fn)(void *data);
-        void *hcpu = _p(op->u.cpu_hotplug.cpu);
 
         ret = -EOPNOTSUPP;
         if ( !IS_ENABLED(CONFIG_CPU_ONLINE_OFFLINE) )
             break;
 
-        switch ( hp_op )
+        switch ( op->u.cpu_hotplug.op )
         {
         case XEN_SYSCTL_CPU_HOTPLUG_ONLINE:
             fn = cpu_up_helper;
@@ -502,7 +500,7 @@ long do_sysctl(XEN_GUEST_HANDLE_PARAM(xen_sysctl_t) u_sysctl)
 
         if ( fn )
         {
-            ret = continue_hypercall_on_cpu(0, fn, hcpu);
+            ret = continue_hypercall_on_cpu(0, fn, _p(op->u.cpu_hotplug.cpu));
             break;
         }
     }

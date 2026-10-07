@@ -101,7 +101,7 @@ void smp_send_call_function_mask(const cpumask_t *mask)
     BUG_ON("unimplemented");
 }
 
-bool arch_cpu_can_stay_online(unsigned int cpu)
+bool arch_cpu_keep_online(unsigned int cpu)
 {
     BUG_ON("unimplemented");
 }

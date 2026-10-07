@@ -48,7 +48,7 @@ void smp_send_call_function_mask(const cpumask_t *mask)
  * We currently don't support SMT on ARM so we don't need any special logic for
  * CPU disabling
  */
-inline bool arch_cpu_can_stay_online(unsigned int cpu)
+bool arch_cpu_keep_online(unsigned int cpu)
 {
     return true;
 }

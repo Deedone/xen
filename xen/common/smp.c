@@ -115,7 +115,7 @@ long cf_check cpu_up_helper(void *data)
     if ( ret == -EBUSY )
         ret = cpu_up(cpu);
 
-    if ( !ret && !arch_cpu_can_stay_online(cpu) )
+    if ( !ret && !arch_cpu_keep_online(cpu) )
     {
         ret = cpu_down_helper(data);
         if ( ret )

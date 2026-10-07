@@ -419,7 +419,7 @@ void cf_check call_function_interrupt(void)
 }
 
 #ifdef CONFIG_CPU_ONLINE_OFFLINE
-bool arch_cpu_can_stay_online(unsigned int cpu)
+bool arch_cpu_keep_online(unsigned int cpu)
 {
     return opt_smt || cpu_data[cpu].compute_unit_id != INVALID_CUID ||
            cpumask_weight(per_cpu(cpu_sibling_mask, cpu)) <= 1;
