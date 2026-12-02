@@ -2077,6 +2077,16 @@ behavior.**
   In its negative form, allows to suppress certain quirk workarounds, in case
   they cause issues.
 
+### pci-dw-cfg-atu (arm)
+> `= <integer>`
+
+> Default: `0`
+
+Outbound iATU window used by Xen for config space accesses on DesignWare PCIe
+host bridges.  It must not clash with the windows programmed by the hardware
+domain.  Linux 5.11 and later use window 0 for config space, older versions
+use window 1.
+
 ### pci-phantom
 > `=[<seg>:]<bus>:<device>,<stride>`
 
